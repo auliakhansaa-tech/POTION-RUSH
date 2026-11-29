@@ -1,0 +1,167 @@
+package com.potionrush.ui;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.assets.AssetManager;
+import com.badlogic.gdx.assets.loaders.TextureLoader;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.potionrush.brewing.Cauldron;
+import com.potionrush.brewing.CauldronState;
+import com.potionrush.brewing.Ingredient;
+import com.potionrush.brewing.PotionType;
+
+// Facade pattern
+public class GameAssets {
+
+    private final AssetManager manager = new AssetManager();
+
+    private TextureRegion background;
+
+    private TextureRegion[] knightFrames;
+    private TextureRegion[] thiefFrames;
+    private TextureRegion[] wizardFrames;
+
+    private TextureRegion[] cauldronFrames;
+
+    private TextureRegion bone;
+    private TextureRegion crystal;
+    private TextureRegion flower;
+    private TextureRegion leaf;
+    private TextureRegion mushroom;
+
+    private TextureRegion healing;
+    private TextureRegion strength;
+    private TextureRegion poison;
+    private TextureRegion invisibility;
+    private TextureRegion failed;
+
+    public GameAssets() {
+        load("images/latar/shop_background.png");
+        load("images/petualang/knight_idle.png");
+        load("images/petualang/thief_idle.png");
+        load("images/petualang/wizard_idle.png");
+        load("images/kuali/cauldron_states.png");
+        load("images/bahan/bone.png");
+        load("images/bahan/crystal.png");
+        load("images/bahan/flower.png");
+        load("images/bahan/leaf.png");
+        load("images/bahan/mushroom.png");
+        load("images/ramuan/healing.png");
+        load("images/ramuan/strength.png");
+        load("images/ramuan/poison.png");
+        load("images/ramuan/invisibility.png");
+        load("images/ramuan/failed.png");
+
+        manager.finishLoading();
+
+        background = region("images/latar/shop_background.png");
+
+        knightFrames = frames("images/petualang/knight_idle.png");
+        thiefFrames = frames("images/petualang/thief_idle.png");
+        wizardFrames = frames("images/petualang/wizard_idle.png");
+        cauldronFrames = frames("images/kuali/cauldron_states.png");
+
+        bone = region("images/bahan/bone.png");
+        crystal = region("images/bahan/crystal.png");
+        flower = region("images/bahan/flower.png");
+        leaf = region("images/bahan/leaf.png");
+        mushroom = region("images/bahan/mushroom.png");
+
+        healing = region("images/ramuan/healing.png");
+        strength = region("images/ramuan/strength.png");
+        poison = region("images/ramuan/poison.png");
+        invisibility = region("images/ramuan/invisibility.png");
+        failed = region("images/ramuan/failed.png");
+
+        Gdx.app.log("GameAssets", "Loaded " + manager.getLoadedAssets() + " textures");
+    }
+
+    private void load(String path) {
+        TextureLoader.TextureParameter parameter = new TextureLoader.TextureParameter();
+        parameter.minFilter = Texture.TextureFilter.Nearest;
+        parameter.magFilter = Texture.TextureFilter.Nearest;
+        manager.load(path, Texture.class, parameter);
+    }
+
+    private TextureRegion region(String path) {
+        Texture texture = manager.get(path, Texture.class);
+        return new TextureRegion(texture);
+    }
+
+    private TextureRegion[] frames(String path) {
+        Texture texture = manager.get(path, Texture.class);
+        TextureRegion[][] grid = TextureRegion.split(texture, 48, 64);
+        return grid[0];
+    }
+
+    public TextureRegion getBackground() {
+        return background;
+    }
+
+    public TextureRegion getAdventurerFrame(String type, float stateTime) {
+        int frameIndex = (int) (stateTime / 0.5f) % 2;
+
+        if (type.equals("Knight")) {
+            return knightFrames[frameIndex];
+        } else if (type.equals("Thief")) {
+            return thiefFrames[frameIndex];
+        } else {
+            return wizardFrames[frameIndex];
+        }
+    }
+
+    public TextureRegion getCauldronFrame(Cauldron cauldron) {
+        CauldronState state = cauldron.getStatus();
+
+        if (state == CauldronState.KOSONG) {
+            return cauldronFrames[0];
+        } else if (state == CauldronState.DIISI) {
+            return cauldronFrames[1];
+        } else if (state == CauldronState.SIAP) {
+            return cauldronFrames[5];
+        }
+
+        double timeLeft = cauldron.getSisaWaktuMendidih();
+        double total = Cauldron.WAKTU_MENDIDIH;
+
+        if (timeLeft > total * 2 / 3) {
+            return cauldronFrames[2]; // heating
+        } else if (timeLeft > total / 3) {
+            return cauldronFrames[3]; // boiling
+        } else {
+            return cauldronFrames[4]; // steaming
+        }
+    }
+
+    public TextureRegion getIngredientIcon(Ingredient ingredient) {
+        if (ingredient == Ingredient.TULANG) {
+            return bone;
+        } else if (ingredient == Ingredient.KRISTAL) {
+            return crystal;
+        } else if (ingredient == Ingredient.BUNGA) {
+            return flower;
+        } else if (ingredient == Ingredient.DAUN) {
+            return leaf;
+        } else {
+            return mushroom;
+        }
+    }
+
+    public TextureRegion getPotionIcon(PotionType potion) {
+        if (potion == PotionType.PENYEMBUH) {
+            return healing;
+        } else if (potion == PotionType.KEKUATAN) {
+            return strength;
+        } else if (potion == PotionType.RACUN) {
+            return poison;
+        } else if (potion == PotionType.TAK_TERLIHAT) {
+            return invisibility;
+        } else {
+            return failed;
+        }
+    }
+
+    public void dispose() {
+        manager.dispose();
+    }
+}
