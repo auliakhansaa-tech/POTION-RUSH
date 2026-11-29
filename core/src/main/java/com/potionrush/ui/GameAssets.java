@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.assets.loaders.TextureLoader;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.potionrush.brewing.Cauldron;
 import com.potionrush.brewing.CauldronState;
@@ -35,6 +36,20 @@ public class GameAssets {
     private TextureRegion invisibility;
     private TextureRegion failed;
 
+    private TextureRegion boneCrate;
+    private TextureRegion crystalCrate;
+    private TextureRegion flowerCrate;
+    private TextureRegion leafCrate;
+    private TextureRegion mushroomCrate;
+
+    private TextureRegion recipeBoard;
+    private NinePatch orderBubble;
+
+    private TextureRegion menuBackground;
+    private TextureRegion titleLogo;
+    private TextureRegion startButton;
+    private TextureRegion startButtonPressed;
+
     public GameAssets() {
         load("images/latar/shop_background.png");
         load("images/petualang/knight_idle.png");
@@ -51,6 +66,17 @@ public class GameAssets {
         load("images/ramuan/poison.png");
         load("images/ramuan/invisibility.png");
         load("images/ramuan/failed.png");
+        load("images/bahan/crate_bone.png");
+        load("images/bahan/crate_crystal.png");
+        load("images/bahan/crate_flower.png");
+        load("images/bahan/crate_leaf.png");
+        load("images/bahan/crate_mushroom.png");
+        load("images/ui/recipe_board.png");
+        load("images/ui/bubble_order.png");
+        load("images/latar/menu_background.png");
+        load("images/latar/title_logo.png");
+        load("images/ui/btn_start.png");
+        load("images/ui/btn_start_pressed.png");
 
         manager.finishLoading();
 
@@ -72,6 +98,23 @@ public class GameAssets {
         poison = region("images/ramuan/poison.png");
         invisibility = region("images/ramuan/invisibility.png");
         failed = region("images/ramuan/failed.png");
+
+        boneCrate = region("images/bahan/crate_bone.png");
+        crystalCrate = region("images/bahan/crate_crystal.png");
+        flowerCrate = region("images/bahan/crate_flower.png");
+        leafCrate = region("images/bahan/crate_leaf.png");
+        mushroomCrate = region("images/bahan/crate_mushroom.png");
+
+        recipeBoard = region("images/ui/recipe_board.png");
+
+        Texture bubbleTexture = manager.get("images/ui/bubble_order.png", Texture.class);
+        orderBubble = new NinePatch(bubbleTexture, 12, 4, 4, 8);
+        orderBubble.scale(2, 2);
+
+        menuBackground = region("images/latar/menu_background.png");
+        titleLogo = region("images/latar/title_logo.png");
+        startButton = region("images/ui/btn_start.png");
+        startButtonPressed = region("images/ui/btn_start_pressed.png");
 
         Gdx.app.log("GameAssets", "Loaded " + manager.getLoadedAssets() + " textures");
     }
@@ -145,6 +188,43 @@ public class GameAssets {
         } else {
             return mushroom;
         }
+    }
+
+    public TextureRegion getCrate(Ingredient ingredient) {
+        if (ingredient == Ingredient.TULANG) {
+            return boneCrate;
+        } else if (ingredient == Ingredient.KRISTAL) {
+            return crystalCrate;
+        } else if (ingredient == Ingredient.BUNGA) {
+            return flowerCrate;
+        } else if (ingredient == Ingredient.DAUN) {
+            return leafCrate;
+        } else {
+            return mushroomCrate;
+        }
+    }
+
+    public TextureRegion getRecipeBoard() {
+        return recipeBoard;
+    }
+
+    public NinePatch getOrderBubble() {
+        return orderBubble;
+    }
+
+    public TextureRegion getMenuBackground() {
+        return menuBackground;
+    }
+
+    public TextureRegion getTitleLogo() {
+        return titleLogo;
+    }
+
+    public TextureRegion getStartButton(boolean pressed) {
+        if (pressed) {
+            return startButtonPressed;
+        }
+        return startButton;
     }
 
     public TextureRegion getPotionIcon(PotionType potion) {

@@ -13,7 +13,7 @@ public class PotionRushGame extends Game {
     public void create() {
         assets = new GameAssets();
 
-        gameScreen = new GameScreen();
+        gameScreen = new GameScreen(assets);
         setScreen(gameScreen);
     }
 
