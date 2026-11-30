@@ -1,3 +1,4 @@
+
 package com.potionrush.ui;
 
 import com.badlogic.gdx.Gdx;
@@ -24,7 +25,6 @@ import com.potionrush.customer.Customer;
 import java.util.ArrayList;
 import java.util.List;
 
-// Layout constants use top-left coordinates (y down), like the old JavaFX version
 public class GameScreen extends InputAdapter implements Screen {
 
     public static final int WIDTH = 1280;
@@ -94,6 +94,9 @@ public class GameScreen extends InputAdapter implements Screen {
 
     private final GameWorld world;
     private final GameAssets assets;
+    private final SoundManager soundManager;
+    private final MusicManager musicManager;
+
     private final FitViewport viewport;
     private final ShapeRenderer shapes;
     private final SpriteBatch batch;
@@ -105,18 +108,23 @@ public class GameScreen extends InputAdapter implements Screen {
     public GameScreen(GameAssets assets) {
         this.assets = assets;
         world = new GameWorld();
+
+        soundManager = new SoundManager(assets);
+        world.addListener(soundManager);
+
+        musicManager = new MusicManager();
+
         viewport = new FitViewport(WIDTH, HEIGHT);
         shapes = new ShapeRenderer();
         batch = new SpriteBatch();
 
         font = new BitmapFont();
-        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        font.getRegion().getTexture().setFilter(
+            Texture.TextureFilter.Linear,
+            Texture.TextureFilter.Linear
+        );
         font.setUseIntegerPositions(false);
     }
-
-    // =====================================================
-    // SCREEN LIFECYCLE
-    // =====================================================
 
     @Override
     public void show() {
@@ -135,6 +143,13 @@ public class GameScreen extends InputAdapter implements Screen {
         batch.setProjectionMatrix(viewport.getCamera().combined);
 
         ScreenState state = world.getLayar();
+
+        if (state == ScreenState.MAIN) {
+            musicManager.play();
+        } else {
+            musicManager.stop();
+        }
+
         if (state == ScreenState.MENU) {
             drawMenu();
         } else if (state == ScreenState.MAIN) {
@@ -153,15 +168,20 @@ public class GameScreen extends InputAdapter implements Screen {
 
     @Override
     public void pause() {
+        musicManager.stop();
     }
 
     @Override
     public void resume() {
+        if (world.getLayar() == ScreenState.MAIN) {
+            musicManager.play();
+        }
     }
 
     @Override
     public void hide() {
         Gdx.input.setInputProcessor(null);
+        musicManager.stop();
     }
 
     @Override
@@ -169,11 +189,9 @@ public class GameScreen extends InputAdapter implements Screen {
         shapes.dispose();
         batch.dispose();
         font.dispose();
+        soundManager.dispose();
+        musicManager.dispose();
     }
-
-    // =====================================================
-    // INPUT
-    // =====================================================
 
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
@@ -182,16 +200,17 @@ public class GameScreen extends InputAdapter implements Screen {
         return true;
     }
 
-    // The game starts when the START button is released, not when it is pressed
     @Override
     public boolean touchUp(int screenX, int screenY, int pointer, int button) {
         if (startPressed) {
             startPressed = false;
             Vector2 point = viewport.unproject(new Vector2(screenX, screenY));
+
             if (isInsideStart(point.x, HEIGHT - point.y)) {
                 world.mulai();
             }
         }
+
         return true;
     }
 
@@ -217,22 +236,44 @@ public class GameScreen extends InputAdapter implements Screen {
 
     private void handleMainClick(float clickX, float clickY) {
         for (int i = 0; i < GameWorld.MAKS_PETUALANG; i++) {
-            if (isInside(clickX, clickY, adventurerX(i), adventurerY(), ADVENTURER_WIDTH, ADVENTURER_HEIGHT)) {
+            if (isInside(
+                clickX,
+                clickY,
+                adventurerX(i),
+                adventurerY(),
+                ADVENTURER_WIDTH,
+                ADVENTURER_HEIGHT
+            )) {
                 world.klikPetualang(i);
                 return;
             }
         }
 
         for (int i = 0; i < world.getKuali().size(); i++) {
-            if (isInside(clickX, clickY, cauldronX(i), cauldronY(), CAULDRON_WIDTH, CAULDRON_HEIGHT)) {
+            if (isInside(
+                clickX,
+                clickY,
+                cauldronX(i),
+                cauldronY(),
+                CAULDRON_WIDTH,
+                CAULDRON_HEIGHT
+            )) {
                 world.klikKuali(i);
                 return;
             }
         }
 
         Ingredient[] ingredients = Ingredient.values();
+
         for (int i = 0; i < ingredients.length; i++) {
-            if (isInside(clickX, clickY, crateX(i), crateY(), CRATE_WIDTH, CRATE_HEIGHT)) {
+            if (isInside(
+                clickX,
+                clickY,
+                crateX(i),
+                crateY(),
+                CRATE_WIDTH,
+                CRATE_HEIGHT
+            )) {
                 world.klikBahan(ingredients[i]);
                 return;
             }
@@ -243,18 +284,40 @@ public class GameScreen extends InputAdapter implements Screen {
         }
     }
 
-    private boolean isInside(float clickX, float clickY, float boxX, float boxY, float width, float height) {
+    private boolean isInside(
+        float clickX,
+        float clickY,
+        float boxX,
+        float boxY,
+        float width,
+        float height
+    ) {
         boolean insideHorizontally = clickX >= boxX && clickX <= boxX + width;
         boolean insideVertically = clickY >= boxY && clickY <= boxY + height;
+
         return insideHorizontally && insideVertically;
     }
 
     private boolean isInsideButton(float clickX, float clickY) {
-        return isInside(clickX, clickY, BUTTON_X, BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT);
+        return isInside(
+            clickX,
+            clickY,
+            BUTTON_X,
+            BUTTON_Y,
+            BUTTON_WIDTH,
+            BUTTON_HEIGHT
+        );
     }
 
     private boolean isInsideStart(float clickX, float clickY) {
-        return isInside(clickX, clickY, START_X, START_Y, START_WIDTH, START_HEIGHT);
+        return isInside(
+            clickX,
+            clickY,
+            START_X,
+            START_Y,
+            START_WIDTH,
+            START_HEIGHT
+        );
     }
 
     private float adventurerX(int index) {
@@ -281,10 +344,6 @@ public class GameScreen extends InputAdapter implements Screen {
         return CRATE_BOTTOM_Y - CRATE_HEIGHT;
     }
 
-    // =====================================================
-    // MENU, SUMMARY, GAME OVER
-    // =====================================================
-
     private void drawDarkBackground() {
         batch.begin();
         batch.draw(assets.getBackground(), 0, 0);
@@ -292,6 +351,7 @@ public class GameScreen extends InputAdapter implements Screen {
 
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         rect(0, 0, WIDTH, HEIGHT, OVERLAY);
         rect(BUTTON_X, BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT, BUTTON_COLOR);
@@ -311,13 +371,43 @@ public class GameScreen extends InputAdapter implements Screen {
         drawDarkBackground();
 
         batch.begin();
+
         textCentered("DAY " + day + " COMPLETE", WIDTH / 2f, 170, 56, TITLE_GREEN);
-        textCentered("Coins today: " + world.getKoinHariIni() + " / " + world.getTargetHari(),
-            WIDTH / 2f, 260, 26, Color.WHITE);
-        textCentered("Adventurers served: " + world.getDilayaniHariIni(), WIDTH / 2f, 310, 26, Color.WHITE);
-        textCentered("Adventurers who left: " + world.getPergiHariIni(), WIDTH / 2f, 360, 26, Color.WHITE);
-        textCentered("Total coins: " + world.getSession().getKoin(), WIDTH / 2f, 410, 26, Color.WHITE);
+
+        textCentered(
+            "Coins today: " + world.getKoinHariIni() + " / " + world.getTargetHari(),
+            WIDTH / 2f,
+            260,
+            26,
+            Color.WHITE
+        );
+
+        textCentered(
+            "Adventurers served: " + world.getDilayaniHariIni(),
+            WIDTH / 2f,
+            310,
+            26,
+            Color.WHITE
+        );
+
+        textCentered(
+            "Adventurers who left: " + world.getPergiHariIni(),
+            WIDTH / 2f,
+            360,
+            26,
+            Color.WHITE
+        );
+
+        textCentered(
+            "Total coins: " + world.getSession().getKoin(),
+            WIDTH / 2f,
+            410,
+            26,
+            Color.WHITE
+        );
+
         buttonLabel("GO TO DAY " + (day + 1));
+
         batch.end();
     }
 
@@ -325,21 +415,40 @@ public class GameScreen extends InputAdapter implements Screen {
         drawDarkBackground();
 
         batch.begin();
+
         textCentered("GAME OVER", WIDTH / 2f, 200, 72, CRIMSON);
         textCentered(world.getAlasanGameOver(), WIDTH / 2f, 280, 26, Color.WHITE);
-        textCentered("You reached day " + world.getSession().getHari(), WIDTH / 2f, 340, 26, Color.WHITE);
-        textCentered("Total coins: " + world.getSession().getKoin(), WIDTH / 2f, 390, 26, Color.WHITE);
+
+        textCentered(
+            "You reached day " + world.getSession().getHari(),
+            WIDTH / 2f,
+            340,
+            26,
+            Color.WHITE
+        );
+
+        textCentered(
+            "Total coins: " + world.getSession().getKoin(),
+            WIDTH / 2f,
+            390,
+            26,
+            Color.WHITE
+        );
+
         buttonLabel("BACK TO MENU");
+
         batch.end();
     }
 
     private void buttonLabel(String label) {
-        textCentered(label, BUTTON_X + BUTTON_WIDTH / 2f, BUTTON_Y + 50, 24, Color.WHITE);
+        textCentered(
+            label,
+            BUTTON_X + BUTTON_WIDTH / 2f,
+            BUTTON_Y + 50,
+            24,
+            Color.WHITE
+        );
     }
-
-    // =====================================================
-    // MAIN SCREEN
-    // =====================================================
 
     private void drawMainScreen() {
         batch.begin();
@@ -352,20 +461,45 @@ public class GameScreen extends InputAdapter implements Screen {
         shapes.end();
 
         batch.begin();
+
         sprite(assets.getRecipeBoard(), RECIPE_BOARD_X, RECIPE_BOARD_Y, 1);
         drawAdventurers();
         drawCauldrons();
         drawCrates();
         drawHud();
-        textCentered("UNDO", UNDO_X + UNDO_WIDTH / 2, UNDO_Y + 27, 18, Color.WHITE);
-        textWrapped(world.getPesan(), MESSAGE_X, MESSAGE_Y, 14, MESSAGE_WIDTH, Color.WHITE);
+
+        textCentered(
+            "UNDO",
+            UNDO_X + UNDO_WIDTH / 2,
+            UNDO_Y + 27,
+            18,
+            Color.WHITE
+        );
+
+        textWrapped(
+            world.getPesan(),
+            MESSAGE_X,
+            MESSAGE_Y,
+            14,
+            MESSAGE_WIDTH,
+            Color.WHITE
+        );
+
         batch.end();
     }
 
     private void drawHud() {
         text("Day " + world.getSession().getHari(), 50, 45, 22, Color.WHITE);
         text("Time: " + (int) world.getSisaWaktuHari() + " s", 170, 45, 22, Color.WHITE);
-        text("Coins today: " + world.getKoinHariIni() + " / " + world.getTargetHari(), 380, 45, 22, Color.WHITE);
+
+        text(
+            "Coins today: " + world.getKoinHariIni() + " / " + world.getTargetHari(),
+            380,
+            45,
+            22,
+            Color.WHITE
+        );
+
         text("Total coins: " + world.getSession().getKoin(), 700, 45, 22, Color.WHITE);
         text("Reputation: " + world.getSession().getReputasi(), 920, 45, 22, Color.WHITE);
     }
@@ -375,15 +509,26 @@ public class GameScreen extends InputAdapter implements Screen {
 
         for (int i = 0; i < adventurers.size(); i++) {
             Customer adventurer = adventurers.get(i);
-            TextureRegion body = assets.getAdventurerFrame(adventurer.getJenis(), stateTime);
+
+            TextureRegion body = assets.getAdventurerFrame(
+                adventurer.getJenis(),
+                stateTime
+            );
+
             sprite(body, adventurerX(i), adventurerY(), SCALE);
 
             float bubbleX = ADVENTURER_CENTER_X[i] + BUBBLE_OFFSET_X;
-            assets.getOrderBubble().draw(batch, bubbleX, toScreenY(BUBBLE_Y) - BUBBLE_HEIGHT,
-                BUBBLE_WIDTH, BUBBLE_HEIGHT);
 
-            // Potion sits 8 px from the left and 2 px above the bubble top so it looks centered
+            assets.getOrderBubble().draw(
+                batch,
+                bubbleX,
+                toScreenY(BUBBLE_Y) - BUBBLE_HEIGHT,
+                BUBBLE_WIDTH,
+                BUBBLE_HEIGHT
+            );
+
             TextureRegion order = assets.getPotionIcon(adventurer.getPesanan());
+
             sprite(order, bubbleX + 8, BUBBLE_Y - 2, SCALE);
         }
     }
@@ -393,12 +538,19 @@ public class GameScreen extends InputAdapter implements Screen {
 
         for (int i = 0; i < adventurers.size(); i++) {
             Customer adventurer = adventurers.get(i);
+
             float barX = ADVENTURER_CENTER_X[i] - 32;
             float barY = ADVENTURER_FEET_Y - ADVENTURER_HEIGHT - 12;
             float fillWidth = 64 * (float) adventurer.getPersenKesabaran();
 
             rect(barX, barY, 64, 12, BAR_BACKGROUND);
-            rect(barX, barY, fillWidth, 12, patienceColor(adventurer.getTingkatKesabaran()));
+            rect(
+                barX,
+                barY,
+                fillWidth,
+                12,
+                patienceColor(adventurer.getTingkatKesabaran())
+            );
         }
     }
 
@@ -422,14 +574,23 @@ public class GameScreen extends InputAdapter implements Screen {
             sprite(assets.getCauldronFrame(cauldron), x, cauldronY(), CAULDRON_SCALE);
 
             List<Ingredient> contents = cauldron.getIsi();
+
             for (int j = 0; j < contents.size(); j++) {
-                sprite(assets.getIngredientIcon(contents.get(j)), x + CAULDRON_WIDTH + 8,
-                    CAULDRON_BOTTOM_Y - 120 + j * 36, 1);
+                sprite(
+                    assets.getIngredientIcon(contents.get(j)),
+                    x + CAULDRON_WIDTH + 8,
+                    CAULDRON_BOTTOM_Y - 120 + j * 36,
+                    1
+                );
             }
 
             if (cauldron.getStatus() == CauldronState.SIAP) {
-                sprite(assets.getPotionIcon(cauldron.getHasil()), x + CAULDRON_WIDTH + 8,
-                    CAULDRON_BOTTOM_Y - 96, SCALE);
+                sprite(
+                    assets.getPotionIcon(cauldron.getHasil()),
+                    x + CAULDRON_WIDTH + 8,
+                    CAULDRON_BOTTOM_Y - 96,
+                    SCALE
+                );
             }
         }
     }
@@ -439,16 +600,14 @@ public class GameScreen extends InputAdapter implements Screen {
 
         for (int i = 0; i < ingredients.length; i++) {
             float y = crateY();
+
             if (ingredients[i] == world.getBahanDipegang()) {
                 y = y - 8;
             }
+
             sprite(assets.getCrate(ingredients[i]), crateX(i), y, SCALE);
         }
     }
-
-    // =====================================================
-    // DRAWING HELPERS (top-left coordinates -> libGDX coordinates)
-    // =====================================================
 
     private float toScreenY(float topY) {
         return HEIGHT - topY;
@@ -457,7 +616,14 @@ public class GameScreen extends InputAdapter implements Screen {
     private void sprite(TextureRegion region, float x, float topY, int scale) {
         float width = region.getRegionWidth() * scale;
         float height = region.getRegionHeight() * scale;
-        batch.draw(region, Math.round(x), Math.round(toScreenY(topY) - height), width, height);
+
+        batch.draw(
+            region,
+            Math.round(x),
+            Math.round(toScreenY(topY) - height),
+            width,
+            height
+        );
     }
 
     private void rect(float x, float topY, float width, float height, Color color) {
@@ -465,21 +631,64 @@ public class GameScreen extends InputAdapter implements Screen {
         shapes.rect(x, toScreenY(topY) - height, width, height);
     }
 
-    private void text(String content, float x, float baselineY, float size, Color color) {
+    private void text(
+        String content,
+        float x,
+        float baselineY,
+        float size,
+        Color color
+    ) {
         applyFont(size, color);
-        font.draw(batch, content, x, toScreenY(baselineY) + font.getCapHeight());
+
+        font.draw(
+            batch,
+            content,
+            x,
+            toScreenY(baselineY) + font.getCapHeight()
+        );
     }
 
-    private void textWrapped(String content, float x, float baselineY, float size, float width, Color color) {
+    private void textWrapped(
+        String content,
+        float x,
+        float baselineY,
+        float size,
+        float width,
+        Color color
+    ) {
         applyFont(size, color);
-        font.draw(batch, content, x, toScreenY(baselineY) + font.getCapHeight(), width, Align.left, true);
+
+        font.draw(
+            batch,
+            content,
+            x,
+            toScreenY(baselineY) + font.getCapHeight(),
+            width,
+            Align.left,
+            true
+        );
     }
 
-    private void textCentered(String content, float centerX, float baselineY, float size, Color color) {
+    private void textCentered(
+        String content,
+        float centerX,
+        float baselineY,
+        float size,
+        Color color
+    ) {
         applyFont(size, color);
+
         float areaWidth = WIDTH;
-        font.draw(batch, content, centerX - areaWidth / 2f, toScreenY(baselineY) + font.getCapHeight(),
-            areaWidth, Align.center, false);
+
+        font.draw(
+            batch,
+            content,
+            centerX - areaWidth / 2f,
+            toScreenY(baselineY) + font.getCapHeight(),
+            areaWidth,
+            Align.center,
+            false
+        );
     }
 
     private void applyFont(float size, Color color) {

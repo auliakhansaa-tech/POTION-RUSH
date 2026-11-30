@@ -24,9 +24,9 @@ public class GameWorld {
     private ArrayList<Customer> daftarPetualang = new ArrayList<>();
     private ArrayList<Cauldron> daftarKuali = new ArrayList<>();
     private CommandHistory riwayat = new CommandHistory();
+    private ArrayList<GameEventListener> listeners = new ArrayList<>();
     private Random acak = new Random();
 
-    // Pola State: game hanya berjalan saat layar MAIN
     private ScreenState layar = ScreenState.MENU;
 
     private double sisaWaktuHari = DURASI_HARI;
@@ -46,33 +46,50 @@ public class GameWorld {
         daftarKuali.add(new Cauldron());
     }
 
-    // ===== Perpindahan layar =====
+    // Observer
+
+    public void addListener(GameEventListener listener) {
+        listeners.add(listener);
+    }
+
+    private void notifyListeners(GameEvent event) {
+        for (GameEventListener listener : listeners) {
+            listener.onGameEvent(event);
+        }
+    }
+
+    // Perpindahan layar
 
     public void mulai() {
         session = new GameSession();
         siapkanHari();
         layar = ScreenState.MAIN;
+        notifyListeners(GameEvent.BUTTON_CLICKED);
     }
 
     public void lanjutHari() {
         if (layar != ScreenState.RINGKASAN) {
             return;
         }
+
         session.lanjutHari();
         siapkanHari();
         layar = ScreenState.MAIN;
+        notifyListeners(GameEvent.BUTTON_CLICKED);
     }
 
     public void keMenu() {
         layar = ScreenState.MENU;
+        notifyListeners(GameEvent.BUTTON_CLICKED);
     }
 
-    // Mengosongkan toko untuk hari baru. Total koin dan reputasi tidak direset.
     private void siapkanHari() {
         daftarPetualang.clear();
+
         for (Cauldron kuali : daftarKuali) {
             kuali.reset();
         }
+
         riwayat.hapusSemua();
 
         sisaWaktuHari = DURASI_HARI;
@@ -82,23 +99,24 @@ public class GameWorld {
         pergiHariIni = 0;
         bahanDipegang = null;
         ramuanDipegang = null;
-        pesan = "Day " + session.getHari() + " begins. Target: " + getTargetHari() + " coins.";
+
+        pesan = "Day " + session.getHari() + " begins. Target: "
+            + getTargetHari() + " coins.";
     }
 
-    // Hari 1 targetnya 80 koin, lalu naik 20 setiap hari
     public int getTargetHari() {
         return 80 + 20 * (session.getHari() - 1);
     }
 
-    // ===== Game loop =====
+    // Game loop
 
-    // Dipanggil GameLoop setiap frame. dt = jumlah detik sejak frame sebelumnya.
     public void update(double dt) {
         if (layar != ScreenState.MAIN) {
             return;
         }
 
         kurangiWaktuHari(dt);
+
         if (layar != ScreenState.MAIN) {
             return;
         }
@@ -123,31 +141,46 @@ public class GameWorld {
 
         if (waktuPetualangBerikutnya <= 0) {
             if (daftarPetualang.size() < MAKS_PETUALANG) {
-                Customer petualangBaru = CustomerFactory.buatAcak(acak, session.getHari());
+                Customer petualangBaru =
+                    CustomerFactory.buatAcak(acak, session.getHari());
+
                 daftarPetualang.add(petualangBaru);
+                notifyListeners(GameEvent.CUSTOMER_ARRIVED);
             }
+
             waktuPetualangBerikutnya = JEDA_PETUALANG;
         }
     }
 
     private void kurangiKesabaranPetualang(double dt) {
-        // Dari belakang ke depan, supaya aman saat menghapus isi list
         for (int i = daftarPetualang.size() - 1; i >= 0; i--) {
             Customer petualang = daftarPetualang.get(i);
+
             petualang.kurangiKesabaran(dt);
 
             if (petualang.getStatus() == CustomerState.PERGI) {
                 daftarPetualang.remove(i);
                 session.kurangiReputasi();
                 pergiHariIni++;
-                pesan = "The " + petualang.getJenis() + " left after waiting too long.";
+
+                pesan = "The " + petualang.getJenis()
+                    + " left after waiting too long.";
+
+                notifyListeners(GameEvent.CUSTOMER_LEFT);
             }
         }
     }
 
     private void updateKuali(double dt) {
         for (Cauldron kuali : daftarKuali) {
+            CauldronState statusSebelum = kuali.getStatus();
+
             kuali.update(dt);
+
+            if (statusSebelum == CauldronState.MENDIDIH
+                && kuali.getStatus() == CauldronState.SIAP) {
+                notifyListeners(GameEvent.POTION_READY);
+            }
         }
     }
 
@@ -155,57 +188,81 @@ public class GameWorld {
         if (session.isKalah()) {
             alasanGameOver = "Your shop's reputation ran out.";
             layar = ScreenState.GAME_OVER;
+
+            notifyListeners(GameEvent.GAME_OVER);
         }
     }
 
     private void akhiriHari() {
         if (koinHariIni >= getTargetHari()) {
             layar = ScreenState.RINGKASAN;
+
+            notifyListeners(GameEvent.DAY_COMPLETE);
         } else {
             alasanGameOver = "You didn't reach today's coin target.";
             layar = ScreenState.GAME_OVER;
+
+            notifyListeners(GameEvent.GAME_OVER);
         }
     }
 
-    // ===== Aksi pemain (dipanggil saat layar diklik) =====
+    // Aksi pemain
 
     public void klikBahan(Ingredient bahan) {
         if (layar != ScreenState.MAIN) {
             return;
         }
+
         if (ramuanDipegang != null) {
             pesan = "Serve the potion you're holding first.";
             return;
         }
+
         bahanDipegang = bahan;
-        pesan = "Holding " + DisplayName.bahan(bahan) + ". Click a cauldron to add it.";
+        pesan = "Holding " + DisplayName.bahan(bahan)
+            + ". Click a cauldron to add it.";
+
+        notifyListeners(GameEvent.INGREDIENT_PICKED);
     }
 
     public void klikKuali(int nomorKuali) {
         if (layar != ScreenState.MAIN) {
             return;
         }
+
         Cauldron kuali = daftarKuali.get(nomorKuali);
 
         if (bahanDipegang != null) {
-            // Sedang memegang bahan: masukkan bahan ke kuali
-            riwayat.jalankan(new AddIngredientCommand(kuali, bahanDipegang));
+            riwayat.jalankan(
+                new AddIngredientCommand(kuali, bahanDipegang)
+            );
+
             bahanDipegang = null;
             pesan = "Ingredient added. Click the cauldron again to boil it.";
 
+            notifyListeners(GameEvent.INGREDIENT_ADDED);
+
         } else if (kuali.getStatus() == CauldronState.DIISI) {
-            // Tangan kosong dan kuali sudah ada isinya: mulai mendidih
             kuali.mulaiMendidih();
             pesan = "Cauldron " + (nomorKuali + 1) + " is boiling.";
 
-        } else if (kuali.getStatus() == CauldronState.SIAP && ramuanDipegang == null) {
-            // Ramuan sudah siap: ambil ramuannya
+            notifyListeners(GameEvent.BOILING_STARTED);
+
+        } else if (kuali.getStatus() == CauldronState.SIAP
+            && ramuanDipegang == null) {
+
             PotionType hasil = kuali.ambilRamuan();
+
             if (hasil == null) {
-                pesan = "The potion failed because the order was wrong. It was thrown away.";
+                pesan = "The potion failed because the order was wrong. "
+                    + "It was thrown away.";
+
+                notifyListeners(GameEvent.MISTAKE);
+
             } else {
                 ramuanDipegang = hasil;
-                pesan = "Holding " + DisplayName.ramuan(hasil) + ". Click the adventurer who ordered it.";
+                pesan = "Holding " + DisplayName.ramuan(hasil)
+                    + ". Click the adventurer who ordered it.";
             }
         }
     }
@@ -214,9 +271,11 @@ public class GameWorld {
         if (layar != ScreenState.MAIN) {
             return;
         }
+
         if (ramuanDipegang == null) {
             return;
         }
+
         if (nomorPetualang >= daftarPetualang.size()) {
             return;
         }
@@ -228,11 +287,21 @@ public class GameWorld {
             session.tambahKoin(bayaran);
             koinHariIni = koinHariIni + bayaran;
             dilayaniHariIni++;
+
             daftarPetualang.remove(nomorPetualang);
             ramuanDipegang = null;
-            pesan = "The " + petualang.getJenis() + " paid " + bayaran + " coins.";
+
+            pesan = "The " + petualang.getJenis()
+                + " paid " + bayaran + " coins.";
+
+            notifyListeners(GameEvent.CUSTOMER_SERVED);
+
         } else {
-            pesan = "Wrong potion! The " + petualang.getJenis() + " ordered " + DisplayName.ramuan(petualang.getPesanan()) + ".";
+            pesan = "Wrong potion! The " + petualang.getJenis()
+                + " ordered "
+                + DisplayName.ramuan(petualang.getPesanan()) + ".";
+
+            notifyListeners(GameEvent.MISTAKE);
         }
     }
 
@@ -242,14 +311,17 @@ public class GameWorld {
         }
 
         boolean berhasil = riwayat.undo();
+
         if (berhasil) {
             pesan = "Last ingredient removed.";
+
+            notifyListeners(GameEvent.INGREDIENT_REMOVED);
         } else {
             pesan = "Nothing to undo.";
         }
     }
 
-    // ===== Getter =====
+    // Getter
 
     public ScreenState getLayar() {
         return layar;
