@@ -1,8 +1,10 @@
+
 package com.potionrush.ui;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.assets.loaders.TextureLoader;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -10,8 +12,8 @@ import com.potionrush.brewing.Cauldron;
 import com.potionrush.brewing.CauldronState;
 import com.potionrush.brewing.Ingredient;
 import com.potionrush.brewing.PotionType;
+import com.potionrush.core.GameEvent;
 
-// Facade pattern
 public class GameAssets {
 
     private final AssetManager manager = new AssetManager();
@@ -50,6 +52,18 @@ public class GameAssets {
     private TextureRegion startButton;
     private TextureRegion startButtonPressed;
 
+    private Sound clickSound;
+    private Sound addSound;
+    private Sound boilSound;
+    private Sound readySound;
+    private Sound failSound;
+    private Sound coinSound;
+    private Sound arriveSound;
+    private Sound leaveSound;
+    private Sound undoSound;
+    private Sound dayCompleteSound;
+    private Sound gameOverSound;
+
     public GameAssets() {
         load("images/latar/shop_background.png");
         load("images/petualang/knight_idle.png");
@@ -77,6 +91,18 @@ public class GameAssets {
         load("images/latar/title_logo.png");
         load("images/ui/btn_start.png");
         load("images/ui/btn_start_pressed.png");
+
+        manager.load("sfx/sfx-klik.wav", Sound.class);
+        manager.load("sfx/sfx-masuk-bahan.wav", Sound.class);
+        manager.load("sfx/sfx-mendidih.wav", Sound.class);
+        manager.load("sfx/sfx-siap.wav", Sound.class);
+        manager.load("sfx/sfx-gagal.wav", Sound.class);
+        manager.load("sfx/sfx-koin.wav", Sound.class);
+        manager.load("sfx/sfx-datang.wav", Sound.class);
+        manager.load("sfx/sfx-pergi.wav", Sound.class);
+        manager.load("sfx/sfx-undo.wav", Sound.class);
+        manager.load("sfx/sfx-hari-selesai.wav", Sound.class);
+        manager.load("sfx/sfx-game-over.wav", Sound.class);
 
         manager.finishLoading();
 
@@ -116,7 +142,19 @@ public class GameAssets {
         startButton = region("images/ui/btn_start.png");
         startButtonPressed = region("images/ui/btn_start_pressed.png");
 
-        Gdx.app.log("GameAssets", "Loaded " + manager.getLoadedAssets() + " textures");
+        clickSound = manager.get("sfx/sfx-klik.wav", Sound.class);
+        addSound = manager.get("sfx/sfx-masuk-bahan.wav", Sound.class);
+        boilSound = manager.get("sfx/sfx-mendidih.wav", Sound.class);
+        readySound = manager.get("sfx/sfx-siap.wav", Sound.class);
+        failSound = manager.get("sfx/sfx-gagal.wav", Sound.class);
+        coinSound = manager.get("sfx/sfx-koin.wav", Sound.class);
+        arriveSound = manager.get("sfx/sfx-datang.wav", Sound.class);
+        leaveSound = manager.get("sfx/sfx-pergi.wav", Sound.class);
+        undoSound = manager.get("sfx/sfx-undo.wav", Sound.class);
+        dayCompleteSound = manager.get("sfx/sfx-hari-selesai.wav", Sound.class);
+        gameOverSound = manager.get("sfx/sfx-game-over.wav", Sound.class);
+
+        Gdx.app.log("GameAssets", "Loaded " + manager.getLoadedAssets() + " assets");
     }
 
     private void load(String path) {
@@ -168,11 +206,11 @@ public class GameAssets {
         double total = Cauldron.WAKTU_MENDIDIH;
 
         if (timeLeft > total * 2 / 3) {
-            return cauldronFrames[2]; // heating
+            return cauldronFrames[2];
         } else if (timeLeft > total / 3) {
-            return cauldronFrames[3]; // boiling
+            return cauldronFrames[3];
         } else {
-            return cauldronFrames[4]; // steaming
+            return cauldronFrames[4];
         }
     }
 
@@ -238,6 +276,32 @@ public class GameAssets {
             return invisibility;
         } else {
             return failed;
+        }
+    }
+
+    public Sound getSound(GameEvent event) {
+        if (event == GameEvent.BUTTON_CLICKED || event == GameEvent.INGREDIENT_PICKED) {
+            return clickSound;
+        } else if (event == GameEvent.INGREDIENT_ADDED) {
+            return addSound;
+        } else if (event == GameEvent.INGREDIENT_REMOVED) {
+            return undoSound;
+        } else if (event == GameEvent.BOILING_STARTED) {
+            return boilSound;
+        } else if (event == GameEvent.POTION_READY) {
+            return readySound;
+        } else if (event == GameEvent.CUSTOMER_ARRIVED) {
+            return arriveSound;
+        } else if (event == GameEvent.CUSTOMER_SERVED) {
+            return coinSound;
+        } else if (event == GameEvent.CUSTOMER_LEFT) {
+            return leaveSound;
+        } else if (event == GameEvent.MISTAKE) {
+            return failSound;
+        } else if (event == GameEvent.DAY_COMPLETE) {
+            return dayCompleteSound;
+        } else {
+            return gameOverSound;
         }
     }
 

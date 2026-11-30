@@ -1,0 +1,17 @@
+
+package com.potionrush.core;
+
+public enum GameEvent {
+    BUTTON_CLICKED,
+    INGREDIENT_PICKED,
+    INGREDIENT_ADDED,
+    INGREDIENT_REMOVED,
+    BOILING_STARTED,
+    POTION_READY,
+    CUSTOMER_ARRIVED,
+    CUSTOMER_SERVED,
+    CUSTOMER_LEFT,
+    MISTAKE,
+    DAY_COMPLETE,
+    GAME_OVER
+}
