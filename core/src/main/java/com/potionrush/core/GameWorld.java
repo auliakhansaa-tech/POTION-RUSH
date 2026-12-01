@@ -28,6 +28,7 @@ public class GameWorld {
     private Random acak = new Random();
 
     private ScreenState layar = ScreenState.MENU;
+    private ScreenState layarSebelumLeaderboard = ScreenState.MENU;
 
     private double sisaWaktuHari = DURASI_HARI;
     private double waktuPetualangBerikutnya = 1;
@@ -67,6 +68,13 @@ public class GameWorld {
         notifyListeners(GameEvent.BUTTON_CLICKED);
     }
 
+    public void lanjutkanProgress(int hari, int koin, int reputasi) {
+        session = new GameSession(hari, koin, reputasi);
+        siapkanHari();
+        layar = ScreenState.MAIN;
+        notifyListeners(GameEvent.BUTTON_CLICKED);
+    }
+
     public void lanjutHari() {
         if (layar != ScreenState.RINGKASAN) {
             return;
@@ -80,6 +88,24 @@ public class GameWorld {
 
     public void keMenu() {
         layar = ScreenState.MENU;
+        notifyListeners(GameEvent.BUTTON_CLICKED);
+    }
+
+    public void keLogin() {
+        layar = ScreenState.LOGIN;
+        notifyListeners(GameEvent.BUTTON_CLICKED);
+    }
+
+    public void keLeaderboard() {
+        if (layar != ScreenState.LEADERBOARD) {
+            layarSebelumLeaderboard = layar;
+        }
+        layar = ScreenState.LEADERBOARD;
+        notifyListeners(GameEvent.BUTTON_CLICKED);
+    }
+
+    public void tutupLeaderboard() {
+        layar = layarSebelumLeaderboard;
         notifyListeners(GameEvent.BUTTON_CLICKED);
     }
 
@@ -214,7 +240,7 @@ public class GameWorld {
         }
 
         if (ramuanDipegang != null) {
-            pesan = "Serve the potion you're holding first.";
+            pesan = "Serve or discard the potion you're holding first.";
             return;
         }
 
@@ -319,6 +345,37 @@ public class GameWorld {
         } else {
             pesan = "Nothing to undo.";
         }
+    }
+
+    public boolean buang() {
+        if (layar != ScreenState.MAIN) {
+            return false;
+        }
+
+        if (ramuanDipegang != null) {
+            String nama = DisplayName.ramuan(ramuanDipegang);
+            ramuanDipegang = null;
+            pesan = "Discarded " + nama + ".";
+
+            notifyListeners(GameEvent.ITEM_DISCARDED);
+            return true;
+        }
+
+        if (bahanDipegang != null) {
+            String nama = DisplayName.bahan(bahanDipegang);
+            bahanDipegang = null;
+            pesan = "Discarded " + nama + ".";
+
+            notifyListeners(GameEvent.ITEM_DISCARDED);
+            return true;
+        }
+
+        pesan = "Nothing to discard.";
+        return false;
+    }
+
+    public boolean isMemegangItem() {
+        return ramuanDipegang != null || bahanDipegang != null;
     }
 
     // Getter

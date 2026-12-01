@@ -1,0 +1,4 @@
+$kind: collection
+description: Koleksi endpoint Auth (Register/Login), Auto-Save Progress, dan Online Leaderboard untuk Potion Rush.
+variables:
+  baseUrl: http://localhost:8081

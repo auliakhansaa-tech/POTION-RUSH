@@ -1,0 +1,141 @@
+{
+  "info": {
+    "name": "Potion Rush Backend API",
+    "description": "Koleksi endpoint Auth (Register/Login), Auto-Save Progress, dan Online Leaderboard untuk Potion Rush.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "health"]
+        }
+      }
+    },
+    {
+      "name": "2. Register Player",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"gabriella\",\n  \"password\": \"p@ss1234\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "register"]
+        }
+      }
+    },
+    {
+      "name": "3. Login Player",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"gabriella\",\n  \"password\": \"p@ss1234\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "4. Save Progress (Completed Day)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"gabriella\",\n  \"completedDay\": 2,\n  \"dayCoins\": 150,\n  \"totalCoins\": 260,\n  \"reputation\": 4\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/progress/save",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "progress", "save"]
+        }
+      }
+    },
+    {
+      "name": "5. Get Player Progress",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/progress/gabriella",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "progress", "gabriella"]
+        }
+      }
+    },
+    {
+      "name": "6. Clear Active Save (Game Over)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"gabriella\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/progress/clear",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "progress", "clear"]
+        }
+      }
+    },
+    {
+      "name": "7. Get Online Leaderboard",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/leaderboard?limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "leaderboard"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

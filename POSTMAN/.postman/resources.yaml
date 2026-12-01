@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: e8ed4b77-b6ab-484c-8cb7-a80f9bd7c156
+
+cloudResources:
+  collections:
+    ../postman/collections/Potion Rush Backend API: 6c61f7df-579e-4593-b0eb-02e323310518
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

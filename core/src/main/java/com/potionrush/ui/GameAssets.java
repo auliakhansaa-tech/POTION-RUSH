@@ -284,7 +284,7 @@ public class GameAssets {
             return clickSound;
         } else if (event == GameEvent.INGREDIENT_ADDED) {
             return addSound;
-        } else if (event == GameEvent.INGREDIENT_REMOVED) {
+        } else if (event == GameEvent.INGREDIENT_REMOVED || event == GameEvent.ITEM_DISCARDED) {
             return undoSound;
         } else if (event == GameEvent.BOILING_STARTED) {
             return boilSound;

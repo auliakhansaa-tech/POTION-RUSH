@@ -39,6 +39,7 @@ public class SoundManager implements GameEventListener {
             case INGREDIENT_PICKED:
             case INGREDIENT_ADDED:
             case INGREDIENT_REMOVED:
+            case ITEM_DISCARDED:
                 return LOUD_VOLUME;
 
             case BOILING_STARTED:

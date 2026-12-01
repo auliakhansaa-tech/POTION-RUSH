@@ -6,6 +6,15 @@ public class GameSession {
     private int reputasi = 5;
     private int hari = 1;
 
+    public GameSession() {
+    }
+
+    public GameSession(int hari, int koin, int reputasi) {
+        this.hari = Math.max(1, hari);
+        this.koin = Math.max(0, koin);
+        this.reputasi = Math.max(1, reputasi);
+    }
+
     public int getKoin() {
         return koin;
     }
