@@ -259,6 +259,22 @@ public class GameWorld {
         Cauldron kuali = daftarKuali.get(nomorKuali);
 
         if (bahanDipegang != null) {
+            if (kuali.getStatus() == CauldronState.MENDIDIH) {
+                pesan = "Cauldron " + (nomorKuali + 1)
+                    + " is still boiling. Use another cauldron.";
+
+                notifyListeners(GameEvent.MISTAKE);
+                return;
+            }
+
+            if (kuali.getStatus() == CauldronState.SIAP) {
+                pesan = "Cauldron " + (nomorKuali + 1)
+                    + " has a finished potion. Discard the ingredient first to take it.";
+
+                notifyListeners(GameEvent.MISTAKE);
+                return;
+            }
+
             riwayat.jalankan(
                 new AddIngredientCommand(kuali, bahanDipegang)
             );
