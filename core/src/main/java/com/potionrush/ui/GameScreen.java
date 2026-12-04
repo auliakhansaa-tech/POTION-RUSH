@@ -161,14 +161,14 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
     private static final int LEADERBOARD_LIMIT = 10;
 
     private static final Color OVERLAY = new Color(0, 0, 0, 0.65f);
-    private static final Color PANEL_BG = new Color(0.11f, 0.08f, 0.17f, 0.94f);
-    private static final Color INPUT_BG = Color.valueOf("231b33");
-    private static final Color INPUT_ACTIVE = Color.valueOf("372a52");
+    private static final Color PANEL_BG = Color.valueOf("3a271a");
+    private static final Color INPUT_BG = Color.valueOf("1f150e");
+    private static final Color INPUT_ACTIVE = Color.valueOf("3d2a1c");
     private static final Color ROW_ALT = new Color(1f, 1f, 1f, 0.05f);
-    private static final Color ROW_SELF = new Color(0.48f, 0.37f, 0.69f, 0.45f);
-    private static final Color BUTTON_COLOR = Color.valueOf("7a5fb0");
-    private static final Color BUTTON_SECONDARY = Color.valueOf("4a3b6b");
-    private static final Color BUTTON_GREEN = Color.valueOf("2e7d52");
+    private static final Color ROW_SELF = new Color(0.85f, 0.6f, 0.2f, 0.25f);
+    private static final Color BUTTON_COLOR = Color.valueOf("b5673a");
+    private static final Color BUTTON_SECONDARY = Color.valueOf("5c3a24");
+    private static final Color BUTTON_GREEN = Color.valueOf("4f7a3a");
     private static final Color BAR_BACKGROUND = Color.valueOf("1a1424");
     private static final Color UNDO_COLOR = Color.valueOf("6b2f3a");
     private static final Color DISCARD_ACTIVE_COLOR = Color.valueOf("a64b2a");
@@ -801,7 +801,7 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         if (currentPlayer != null) {
             enableBlend();
             shapes.begin(ShapeRenderer.ShapeType.Filled);
-            rect(915, 16, 340, 100, PANEL_BG);
+            pixelBox(915, 16, 340, 100, PANEL_BG, BUTTON_OUTLINE);
             shapes.end();
         }
 
@@ -842,22 +842,20 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         enableBlend();
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         rect(0, 0, WIDTH, HEIGHT, OVERLAY);
-        rect(LOGIN_CARD_X, LOGIN_CARD_Y, LOGIN_CARD_W, LOGIN_CARD_H, PANEL_BG);
+        pixelBox(LOGIN_CARD_X, LOGIN_CARD_Y, LOGIN_CARD_W, LOGIN_CARD_H, PANEL_BG, BUTTON_OUTLINE);
 
-        // Border highlight for active input
-        if (!editingPassword) {
-            rect(USER_INPUT_X - 2, USER_INPUT_Y - 2, USER_INPUT_W + 4, USER_INPUT_H + 4, GOLD);
+        if (editingPassword) {
+            pixelBox(USER_INPUT_X, USER_INPUT_Y, USER_INPUT_W, USER_INPUT_H, INPUT_BG, BUTTON_OUTLINE);
+            pixelBox(PASS_INPUT_X, PASS_INPUT_Y, PASS_INPUT_W, PASS_INPUT_H, INPUT_ACTIVE, GOLD);
         } else {
-            rect(PASS_INPUT_X - 2, PASS_INPUT_Y - 2, PASS_INPUT_W + 4, PASS_INPUT_H + 4, GOLD);
+            pixelBox(USER_INPUT_X, USER_INPUT_Y, USER_INPUT_W, USER_INPUT_H, INPUT_ACTIVE, GOLD);
+            pixelBox(PASS_INPUT_X, PASS_INPUT_Y, PASS_INPUT_W, PASS_INPUT_H, INPUT_BG, BUTTON_OUTLINE);
         }
 
-        rect(USER_INPUT_X, USER_INPUT_Y, USER_INPUT_W, USER_INPUT_H, editingPassword ? INPUT_BG : INPUT_ACTIVE);
-        rect(PASS_INPUT_X, PASS_INPUT_Y, PASS_INPUT_W, PASS_INPUT_H, editingPassword ? INPUT_ACTIVE : INPUT_BG);
-        rect(PASS_TOGGLE_X, PASS_TOGGLE_Y, PASS_TOGGLE_W, PASS_TOGGLE_H, BUTTON_SECONDARY);
-
-        rect(LOGIN_SUBMIT_X, LOGIN_SUBMIT_Y, LOGIN_SUBMIT_W, LOGIN_SUBMIT_H, BUTTON_COLOR);
-        rect(REGISTER_SUBMIT_X, REGISTER_SUBMIT_Y, REGISTER_SUBMIT_W, REGISTER_SUBMIT_H, BUTTON_GREEN);
-        rect(LOGIN_BACK_X, LOGIN_BACK_Y, LOGIN_BACK_W, LOGIN_BACK_H, BUTTON_SECONDARY);
+        pixelBox(PASS_TOGGLE_X, PASS_TOGGLE_Y, PASS_TOGGLE_W, PASS_TOGGLE_H, BUTTON_SECONDARY, BUTTON_OUTLINE);
+        pixelBox(LOGIN_SUBMIT_X, LOGIN_SUBMIT_Y, LOGIN_SUBMIT_W, LOGIN_SUBMIT_H, BUTTON_COLOR, BUTTON_OUTLINE);
+        pixelBox(REGISTER_SUBMIT_X, REGISTER_SUBMIT_Y, REGISTER_SUBMIT_W, REGISTER_SUBMIT_H, BUTTON_GREEN, BUTTON_OUTLINE);
+        pixelBox(LOGIN_BACK_X, LOGIN_BACK_Y, LOGIN_BACK_W, LOGIN_BACK_H, BUTTON_SECONDARY, BUTTON_OUTLINE);
         shapes.end();
 
         boolean showCursor = ((int) (stateTime * 2) % 2) == 0;
@@ -879,7 +877,7 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
             PASS_TOGGLE_X + PASS_TOGGLE_W / 2f,
             PASS_TOGGLE_Y + 29,
             14,
-            Color.WHITE
+            BUTTON_TEXT
         );
 
         textWrapped(
@@ -900,21 +898,21 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
             LOGIN_SUBMIT_X + LOGIN_SUBMIT_W / 2f,
             LOGIN_SUBMIT_Y + 31,
             20,
-            Color.WHITE
+            BUTTON_TEXT
         );
         textCentered(
             "REGISTER",
             REGISTER_SUBMIT_X + REGISTER_SUBMIT_W / 2f,
             REGISTER_SUBMIT_Y + 31,
             20,
-            Color.WHITE
+            BUTTON_TEXT
         );
         textCentered(
             "BACK",
             LOGIN_BACK_X + LOGIN_BACK_W / 2f,
             LOGIN_BACK_Y + 27,
             17,
-            Color.WHITE
+            BUTTON_TEXT
         );
         batch.end();
     }
@@ -935,7 +933,7 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         enableBlend();
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         rect(0, 0, WIDTH, HEIGHT, OVERLAY);
-        rect(LB_PANEL_X, LB_PANEL_Y, LB_PANEL_W, LB_PANEL_H, PANEL_BG);
+        pixelBox(LB_PANEL_X, LB_PANEL_Y, LB_PANEL_W, LB_PANEL_H, PANEL_BG, BUTTON_OUTLINE);
 
         // Table header bar
         rect(LB_PANEL_X + 30, 175, LB_PANEL_W - 60, 36, BUTTON_SECONDARY);
@@ -954,8 +952,8 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
             }
         }
 
-        rect(LB_REFRESH_X, LB_REFRESH_Y, LB_REFRESH_W, LB_REFRESH_H, BUTTON_COLOR);
-        rect(LB_BACK_X, LB_BACK_Y, LB_BACK_W, LB_BACK_H, BUTTON_SECONDARY);
+        pixelBox(LB_REFRESH_X, LB_REFRESH_Y, LB_REFRESH_W, LB_REFRESH_H, BUTTON_COLOR, BUTTON_OUTLINE);
+        pixelBox(LB_BACK_X, LB_BACK_Y, LB_BACK_W, LB_BACK_H, BUTTON_SECONDARY, BUTTON_OUTLINE);
         shapes.end();
 
         batch.begin();
@@ -1006,14 +1004,14 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
             LB_REFRESH_X + LB_REFRESH_W / 2f,
             LB_REFRESH_Y + 30,
             19,
-            Color.WHITE
+            BUTTON_TEXT
         );
         textCentered(
             "BACK",
             LB_BACK_X + LB_BACK_W / 2f,
             LB_BACK_Y + 30,
             19,
-            Color.WHITE
+            BUTTON_TEXT
         );
         batch.end();
     }
@@ -1101,6 +1099,18 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         woodButton("LEADERBOARD", SECONDARY_BTN_X, SECONDARY_BTN_Y, SECONDARY_BTN_W, SECONDARY_BTN_H, 20, false);
 
         batch.end();
+    }
+
+    private void pixelBox(float x, float y, float width, float height, Color fill, Color outline) {
+        rect(x + 4, y, width - 8, height, outline);
+        rect(x, y + 4, width, height - 8, outline);
+        rect(x + 2, y + 2, width - 4, height - 4, outline);
+
+        rect(x + 4, y + 2, width - 8, height - 4, fill);
+        rect(x + 2, y + 4, width - 4, height - 8, fill);
+
+        rect(x + 4, y + 2, width - 8, 2, new Color(fill).lerp(Color.WHITE, 0.2f));
+        rect(x + 4, y + height - 4, width - 8, 2, new Color(fill).lerp(Color.BLACK, 0.25f));
     }
 
     private void woodButton(
