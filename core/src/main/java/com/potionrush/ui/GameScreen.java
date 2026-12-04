@@ -6,7 +6,6 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -172,7 +171,7 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
     private static final float SUMMARY_MENU_W = 190;
     private static final float SUMMARY_MENU_H = 44;
 
-    private static final float DEFAULT_FONT_SIZE = 15f;
+    private static final float DEFAULT_FONT_SIZE = 38f;
     private static final float MAX_DELTA = 0.1f;
     private static final int LEADERBOARD_LIMIT = 10;
 
@@ -244,11 +243,7 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         shapes = new ShapeRenderer();
         batch = new SpriteBatch();
 
-        font = new BitmapFont();
-        font.getRegion().getTexture().setFilter(
-            Texture.TextureFilter.Linear,
-            Texture.TextureFilter.Linear
-        );
+        font = assets.getFont();
         font.setUseIntegerPositions(false);
     }
 
@@ -392,7 +387,6 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
     public void dispose() {
         shapes.dispose();
         batch.dispose();
-        font.dispose();
         soundManager.dispose();
         musicManager.dispose();
     }
@@ -873,7 +867,7 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
             text("Player: " + currentPlayer.getUsername(), 932, 46, 17, TITLE_GREEN);
             String bestText = currentPlayer.getHighestDay() > 0
                 ? "Best: Day " + currentPlayer.getHighestDay()
-                    + " (" + currentPlayer.getHighestDayCoins() + " coins)"
+                + " (" + currentPlayer.getHighestDayCoins() + " coins)"
                 : "Best: No completed day";
             text(bestText, 932, 74, 14, MUTED_TEXT);
             textCentered(

@@ -1,11 +1,12 @@
-
 package com.potionrush.ui;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
+import com.badlogic.gdx.assets.loaders.BitmapFontLoader;
 import com.badlogic.gdx.assets.loaders.TextureLoader;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.potionrush.brewing.Cauldron;
@@ -51,6 +52,8 @@ public class GameAssets {
     private TextureRegion titleLogo;
     private TextureRegion startButton;
     private TextureRegion startButtonPressed;
+
+    private BitmapFont font;
 
     private Sound clickSound;
     private Sound addSound;
@@ -104,6 +107,11 @@ public class GameAssets {
         manager.load("sfx/sfx-hari-selesai.wav", Sound.class);
         manager.load("sfx/sfx-game-over.wav", Sound.class);
 
+        BitmapFontLoader.BitmapFontParameter fontParameter = new BitmapFontLoader.BitmapFontParameter();
+        fontParameter.minFilter = Texture.TextureFilter.Linear;
+        fontParameter.magFilter = Texture.TextureFilter.Linear;
+        manager.load("fonts/jersey10-56.fnt", BitmapFont.class, fontParameter);
+
         manager.finishLoading();
 
         background = region("images/latar/shop_background.png");
@@ -141,6 +149,8 @@ public class GameAssets {
         titleLogo = region("images/latar/title_logo.png");
         startButton = region("images/ui/btn_start.png");
         startButtonPressed = region("images/ui/btn_start_pressed.png");
+
+        font = manager.get("fonts/jersey10-56.fnt", BitmapFont.class);
 
         clickSound = manager.get("sfx/sfx-klik.wav", Sound.class);
         addSound = manager.get("sfx/sfx-masuk-bahan.wav", Sound.class);
@@ -277,6 +287,10 @@ public class GameAssets {
         } else {
             return failed;
         }
+    }
+
+    public BitmapFont getFont() {
+        return font;
     }
 
     public Sound getSound(GameEvent event) {
