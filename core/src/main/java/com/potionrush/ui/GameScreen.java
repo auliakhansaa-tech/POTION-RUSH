@@ -798,7 +798,7 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         if (currentPlayer != null) {
             enableBlend();
             shapes.begin(ShapeRenderer.ShapeType.Filled);
-            pixelBox(915, 16, 340, 100, PANEL_BG, BUTTON_OUTLINE);
+            pixelBox(952, 10, 312, 58, PANEL_BG, BUTTON_OUTLINE);
             shapes.end();
         }
 
@@ -817,16 +817,18 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         } else {
             woodButton("LOGOUT", MENU_RIGHT_X, MENU_BOTTOM_Y, MENU_BUTTON_W, MENU_BOTTOM_H, 18, false);
 
-            text("Player: " + currentPlayer.getUsername(), 932, 46, 17, TITLE_GREEN);
-            String bestText = currentPlayer.getHighestDay() > 0
+            text("Player: " + currentPlayer.getUsername(), 968, 34, 17, TITLE_GREEN);
+
+            String infoText = currentPlayer.getHighestDay() > 0
                 ? "Best: Day " + currentPlayer.getHighestDay()
                 + " (" + currentPlayer.getHighestDayCoins() + " coins)"
                 : "Best: No completed day";
-            text(bestText, 932, 72, 14, MUTED_TEXT);
 
             if (hasSave()) {
-                text("Saved: Day " + currentPlayer.getSavedDay(), 932, 96, 14, MUTED_TEXT);
+                infoText = infoText + "   Saved: Day " + currentPlayer.getSavedDay();
             }
+
+            text(infoText, 968, 57, 14, MUTED_TEXT);
         }
         batch.end();
     }
