@@ -54,6 +54,9 @@ public class GameAssets {
     private TextureRegion titleLogo;
     private TextureRegion startButton;
     private TextureRegion startButtonPressed;
+    private TextureRegion undoArrow;
+    private TextureRegion discardBucket;
+    private TextureRegion discardBucketOpen;
 
     private BitmapFont font;
 
@@ -98,6 +101,9 @@ public class GameAssets {
         load("images/ui/btn_start_pressed.png");
         load("images/ui/btn_wood.png");
         load("images/ui/btn_wood_dark.png");
+        load("images/ui/undo_arrow.png");
+        load("images/ui/btn_discard.png");
+        load("images/ui/btn_discard_active.png");
 
         manager.load("sfx/sfx-klik.wav", Sound.class);
         manager.load("sfx/sfx-masuk-bahan.wav", Sound.class);
@@ -161,6 +167,9 @@ public class GameAssets {
         titleLogo = region("images/latar/title_logo.png");
         startButton = region("images/ui/btn_start.png");
         startButtonPressed = region("images/ui/btn_start_pressed.png");
+        undoArrow = region("images/ui/undo_arrow.png");
+        discardBucket = region("images/ui/btn_discard.png");
+        discardBucketOpen = region("images/ui/btn_discard_active.png");
 
         font = manager.get("fonts/jersey10-56.fnt", BitmapFont.class);
 
@@ -285,6 +294,17 @@ public class GameAssets {
             return woodButtonPressed;
         }
         return woodButton;
+    }
+
+    public TextureRegion getUndoArrow() {
+        return undoArrow;
+    }
+
+    public TextureRegion getDiscardBucket(boolean open) {
+        if (open) {
+            return discardBucketOpen;
+        }
+        return discardBucket;
     }
 
     public TextureRegion getStartButton(boolean pressed) {

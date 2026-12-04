@@ -63,15 +63,15 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
     private static final float RECIPE_BOARD_Y = 110;
 
     private static final float UNDO_X = 700;
-    private static final float UNDO_Y = 596;
-    private static final float UNDO_WIDTH = 100;
-    private static final float UNDO_HEIGHT = 40;
+    private static final float UNDO_Y = 618;
+    private static final float UNDO_WIDTH = 90;
+    private static final float UNDO_HEIGHT = 30;
 
     // Tombol buang item (ramuan/bahan) diletakkan tepat di dekat tombol UNDO
-    private static final float DISCARD_X = 700;
-    private static final float DISCARD_Y = 544;
-    private static final float DISCARD_WIDTH = 100;
-    private static final float DISCARD_HEIGHT = 40;
+    private static final float DISCARD_X = 708;
+    private static final float DISCARD_Y = 488;
+    private static final float DISCARD_WIDTH = 96;
+    private static final float DISCARD_HEIGHT = 104;
 
     private static final float MESSAGE_X = 835;
     private static final float MESSAGE_Y = 510;
@@ -170,9 +170,6 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
     private static final Color BUTTON_SECONDARY = Color.valueOf("5c3a24");
     private static final Color BUTTON_GREEN = Color.valueOf("4f7a3a");
     private static final Color BAR_BACKGROUND = Color.valueOf("1a1424");
-    private static final Color UNDO_COLOR = Color.valueOf("6b2f3a");
-    private static final Color DISCARD_ACTIVE_COLOR = Color.valueOf("a64b2a");
-    private static final Color DISCARD_IDLE_COLOR = Color.valueOf("4a3b42");
     private static final Color TITLE_GREEN = Color.valueOf("7bd88f");
     private static final Color CRIMSON = Color.valueOf("dc143c");
     private static final Color SOFT_RED = Color.valueOf("ff6b6b");
@@ -1147,12 +1144,8 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         batch.draw(assets.getBackground(), 0, 0);
         batch.end();
 
-        Color discardColor = world.isMemegangItem() ? DISCARD_ACTIVE_COLOR : DISCARD_IDLE_COLOR;
-
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         drawPatienceBars();
-        rect(DISCARD_X, DISCARD_Y, DISCARD_WIDTH, DISCARD_HEIGHT, discardColor);
-        rect(UNDO_X, UNDO_Y, UNDO_WIDTH, UNDO_HEIGHT, UNDO_COLOR);
         shapes.end();
 
         batch.begin();
@@ -1163,21 +1156,10 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         drawCrates();
         drawHud();
 
-        textCentered(
-            "DISCARD",
-            DISCARD_X + DISCARD_WIDTH / 2f,
-            DISCARD_Y + 27,
-            16,
-            Color.WHITE
-        );
+        sprite(assets.getDiscardBucket(world.isMemegangItem()), DISCARD_X, DISCARD_Y, SCALE);
 
-        textCentered(
-            "UNDO",
-            UNDO_X + UNDO_WIDTH / 2f,
-            UNDO_Y + 27,
-            18,
-            Color.WHITE
-        );
+        sprite(assets.getUndoArrow(), UNDO_X, UNDO_Y, 1);
+        outlinedText("UNDO", UNDO_X + 37 + (UNDO_WIDTH - 37) / 2f, UNDO_Y + 24, 20);
 
         textWrapped(
             world.getPesan(),
