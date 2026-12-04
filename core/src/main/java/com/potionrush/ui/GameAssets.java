@@ -47,6 +47,8 @@ public class GameAssets {
 
     private TextureRegion recipeBoard;
     private NinePatch orderBubble;
+    private NinePatch woodButton;
+    private NinePatch woodButtonPressed;
 
     private TextureRegion menuBackground;
     private TextureRegion titleLogo;
@@ -94,6 +96,8 @@ public class GameAssets {
         load("images/latar/title_logo.png");
         load("images/ui/btn_start.png");
         load("images/ui/btn_start_pressed.png");
+        load("images/ui/btn_wood.png");
+        load("images/ui/btn_wood_dark.png");
 
         manager.load("sfx/sfx-klik.wav", Sound.class);
         manager.load("sfx/sfx-masuk-bahan.wav", Sound.class);
@@ -144,6 +148,14 @@ public class GameAssets {
         Texture bubbleTexture = manager.get("images/ui/bubble_order.png", Texture.class);
         orderBubble = new NinePatch(bubbleTexture, 12, 4, 4, 8);
         orderBubble.scale(2, 2);
+
+        Texture woodTexture = manager.get("images/ui/btn_wood.png", Texture.class);
+        woodButton = new NinePatch(woodTexture, 10, 8, 10, 10);
+        woodButton.scale(2, 2);
+
+        Texture woodPressedTexture = manager.get("images/ui/btn_wood_dark.png", Texture.class);
+        woodButtonPressed = new NinePatch(woodPressedTexture, 10, 8, 10, 10);
+        woodButtonPressed.scale(2, 2);
 
         menuBackground = region("images/latar/menu_background.png");
         titleLogo = region("images/latar/title_logo.png");
@@ -266,6 +278,13 @@ public class GameAssets {
 
     public TextureRegion getTitleLogo() {
         return titleLogo;
+    }
+
+    public NinePatch getWoodButton(boolean pressed) {
+        if (pressed) {
+            return woodButtonPressed;
+        }
+        return woodButton;
     }
 
     public TextureRegion getStartButton(boolean pressed) {

@@ -81,30 +81,14 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
     private static final float TITLE_Y = 50;
     private static final int TITLE_SCALE = 4;
 
-    private static final float START_X = 571;
-    private static final float START_Y = 620;
-    private static final float START_WIDTH = 138;
-    private static final float START_HEIGHT = 72;
-
-    private static final float MENU_LEADERBOARD_X = 315;
-    private static final float MENU_LEADERBOARD_Y = 630;
-    private static final float MENU_LEADERBOARD_W = 220;
-    private static final float MENU_LEADERBOARD_H = 52;
-
-    private static final float MENU_CONTINUE_X = 745;
-    private static final float MENU_CONTINUE_Y = 630;
-    private static final float MENU_CONTINUE_W = 235;
-    private static final float MENU_CONTINUE_H = 52;
-
-    private static final float MENU_AUTH_X = 1010;
-    private static final float MENU_AUTH_Y = 24;
-    private static final float MENU_AUTH_W = 230;
-    private static final float MENU_AUTH_H = 46;
-
-    private static final float MENU_LOGOUT_X = 1135;
-    private static final float MENU_LOGOUT_Y = 72;
-    private static final float MENU_LOGOUT_W = 105;
-    private static final float MENU_LOGOUT_H = 34;
+    private static final float MENU_BUTTON_W = 190;
+    private static final float MENU_LEFT_X = 444;
+    private static final float MENU_RIGHT_X = 646;
+    private static final float MENU_CENTER_X = 545;
+    private static final float MENU_TOP_Y = 592;
+    private static final float MENU_TOP_H = 52;
+    private static final float MENU_BOTTOM_Y = 652;
+    private static final float MENU_BOTTOM_H = 44;
 
     private static final float LOGIN_CARD_X = 365;
     private static final float LOGIN_CARD_Y = 105;
@@ -157,19 +141,20 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
     private static final float LB_BACK_H = 46;
 
     private static final float BUTTON_X = 490;
-    private static final float BUTTON_Y = 500;
+    private static final float BUTTON_Y = 480;
     private static final float BUTTON_WIDTH = 300;
-    private static final float BUTTON_HEIGHT = 80;
+    private static final float BUTTON_HEIGHT = 72;
 
     private static final float SECONDARY_BTN_X = 530;
-    private static final float SECONDARY_BTN_Y = 600;
+    private static final float SECONDARY_BTN_Y = 576;
     private static final float SECONDARY_BTN_W = 220;
-    private static final float SECONDARY_BTN_H = 46;
+    private static final float SECONDARY_BTN_H = 48;
 
-    private static final float SUMMARY_MENU_X = 40;
-    private static final float SUMMARY_MENU_Y = 640;
-    private static final float SUMMARY_MENU_W = 190;
-    private static final float SUMMARY_MENU_H = 44;
+    private static final float SUMMARY_LEADERBOARD_X = 430;
+    private static final float SUMMARY_MENU_X = 650;
+    private static final float SUMMARY_ROW_Y = 576;
+    private static final float SUMMARY_ROW_W = 200;
+    private static final float SUMMARY_ROW_H = 48;
 
     private static final float DEFAULT_FONT_SIZE = 38f;
     private static final float MAX_DELTA = 0.1f;
@@ -196,6 +181,8 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
     private static final Color SILVER = Color.valueOf("d0d7de");
     private static final Color BRONZE = Color.valueOf("e09145");
     private static final Color MUTED_TEXT = Color.valueOf("c4bdd6");
+    private static final Color BUTTON_TEXT = Color.valueOf("fff1d6");
+    private static final Color BUTTON_OUTLINE = Color.valueOf("2b1d14");
 
     private final GameWorld world;
     private final GameAssets assets;
@@ -505,14 +492,7 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
             return;
         }
 
-        if (isInside(clickX, clickY, MENU_LEADERBOARD_X, MENU_LEADERBOARD_Y, MENU_LEADERBOARD_W, MENU_LEADERBOARD_H)) {
-            openLeaderboard();
-            return;
-        }
-
-        if (currentPlayer != null
-            && currentPlayer.hasSavedGame()
-            && isInside(clickX, clickY, MENU_CONTINUE_X, MENU_CONTINUE_Y, MENU_CONTINUE_W, MENU_CONTINUE_H)) {
+        if (hasSave() && isInside(clickX, clickY, MENU_RIGHT_X, MENU_TOP_Y, MENU_BUTTON_W, MENU_TOP_H)) {
             saveStatusMessage = "";
             world.lanjutkanProgress(
                 currentPlayer.getSavedDay(),
@@ -522,17 +502,31 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
             return;
         }
 
-        if (currentPlayer == null) {
-            if (isInside(clickX, clickY, MENU_AUTH_X, MENU_AUTH_Y, MENU_AUTH_W, MENU_AUTH_H)) {
+        if (isInside(clickX, clickY, MENU_LEFT_X, MENU_BOTTOM_Y, MENU_BUTTON_W, MENU_BOTTOM_H)) {
+            openLeaderboard();
+            return;
+        }
+
+        if (isInside(clickX, clickY, MENU_RIGHT_X, MENU_BOTTOM_Y, MENU_BUTTON_W, MENU_BOTTOM_H)) {
+            if (currentPlayer == null) {
                 openLoginScreen();
-            }
-        } else {
-            if (isInside(clickX, clickY, MENU_LOGOUT_X, MENU_LOGOUT_Y, MENU_LOGOUT_W, MENU_LOGOUT_H)) {
+            } else {
                 currentPlayer = null;
                 saveStatusMessage = "";
                 world.keMenu();
             }
         }
+    }
+
+    private boolean hasSave() {
+        return currentPlayer != null && currentPlayer.hasSavedGame();
+    }
+
+    private float menuStartX() {
+        if (hasSave()) {
+            return MENU_LEFT_X;
+        }
+        return MENU_CENTER_X;
     }
 
     private void handleLoginClick(float clickX, float clickY) {
@@ -570,9 +564,9 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         if (isInsideButton(clickX, clickY)) {
             saveStatusMessage = "";
             world.lanjutHari();
-        } else if (isInside(clickX, clickY, SECONDARY_BTN_X, SECONDARY_BTN_Y, SECONDARY_BTN_W, SECONDARY_BTN_H)) {
+        } else if (isInside(clickX, clickY, SUMMARY_LEADERBOARD_X, SUMMARY_ROW_Y, SUMMARY_ROW_W, SUMMARY_ROW_H)) {
             openLeaderboard();
-        } else if (isInside(clickX, clickY, SUMMARY_MENU_X, SUMMARY_MENU_Y, SUMMARY_MENU_W, SUMMARY_MENU_H)) {
+        } else if (isInside(clickX, clickY, SUMMARY_MENU_X, SUMMARY_ROW_Y, SUMMARY_ROW_W, SUMMARY_ROW_H)) {
             world.keMenu();
         }
     }
@@ -754,14 +748,7 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
     }
 
     private boolean isInsideStart(float clickX, float clickY) {
-        return isInside(
-            clickX,
-            clickY,
-            START_X,
-            START_Y,
-            START_WIDTH,
-            START_HEIGHT
-        );
+        return isInside(clickX, clickY, menuStartX(), MENU_TOP_Y, MENU_BUTTON_W, MENU_TOP_H);
     }
 
     private float adventurerX(int index) {
@@ -802,7 +789,6 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
 
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         rect(0, 0, WIDTH, HEIGHT, OVERLAY);
-        rect(BUTTON_X, BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT, BUTTON_COLOR);
         shapes.end();
     }
 
@@ -810,73 +796,40 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         batch.begin();
         batch.draw(assets.getMenuBackground(), 0, 0);
         sprite(assets.getTitleLogo(), TITLE_X, TITLE_Y, TITLE_SCALE);
-        sprite(assets.getStartButton(startPressed), START_X, START_Y, SCALE);
         batch.end();
 
-        enableBlend();
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        rect(MENU_LEADERBOARD_X, MENU_LEADERBOARD_Y, MENU_LEADERBOARD_W, MENU_LEADERBOARD_H, BUTTON_COLOR);
-
-        if (currentPlayer != null && currentPlayer.hasSavedGame()) {
-            rect(MENU_CONTINUE_X, MENU_CONTINUE_Y, MENU_CONTINUE_W, MENU_CONTINUE_H, BUTTON_GREEN);
-        }
-
-        if (currentPlayer == null) {
-            rect(MENU_AUTH_X, MENU_AUTH_Y, MENU_AUTH_W, MENU_AUTH_H, BUTTON_COLOR);
-        } else {
+        if (currentPlayer != null) {
+            enableBlend();
+            shapes.begin(ShapeRenderer.ShapeType.Filled);
             rect(915, 16, 340, 100, PANEL_BG);
-            rect(MENU_LOGOUT_X, MENU_LOGOUT_Y, MENU_LOGOUT_W, MENU_LOGOUT_H, UNDO_COLOR);
+            shapes.end();
         }
-        shapes.end();
 
         batch.begin();
-        textCentered(
-            "LEADERBOARD",
-            MENU_LEADERBOARD_X + MENU_LEADERBOARD_W / 2f,
-            MENU_LEADERBOARD_Y + 34,
-            20,
-            Color.WHITE
-        );
+        woodButton("START", menuStartX(), MENU_TOP_Y, MENU_BUTTON_W, MENU_TOP_H, 26, startPressed);
 
-        if (currentPlayer != null && currentPlayer.hasSavedGame()) {
-            textCentered(
-                "CONTINUE (DAY " + currentPlayer.getSavedDay() + ")",
-                MENU_CONTINUE_X + MENU_CONTINUE_W / 2f,
-                MENU_CONTINUE_Y + 34,
-                18,
-                Color.WHITE
-            );
+        if (hasSave()) {
+            woodButton("CONTINUE", MENU_RIGHT_X, MENU_TOP_Y, MENU_BUTTON_W, MENU_TOP_H, 22, false);
         }
 
+        woodButton("LEADERBOARD", MENU_LEFT_X, MENU_BOTTOM_Y, MENU_BUTTON_W, MENU_BOTTOM_H, 18, false);
+
         if (currentPlayer == null) {
-            textCentered(
-                "LOGIN / REGISTER",
-                MENU_AUTH_X + MENU_AUTH_W / 2f,
-                MENU_AUTH_Y + 30,
-                18,
-                Color.WHITE
-            );
-            textCentered(
-                "Guest Mode",
-                MENU_AUTH_X + MENU_AUTH_W / 2f,
-                MENU_AUTH_Y + 68,
-                14,
-                MUTED_TEXT
-            );
+            woodButton("LOGIN", MENU_RIGHT_X, MENU_BOTTOM_Y, MENU_BUTTON_W, MENU_BOTTOM_H, 18, false);
+            textCentered("Playing as Guest", 1180, 48, 15, MUTED_TEXT);
         } else {
+            woodButton("LOGOUT", MENU_RIGHT_X, MENU_BOTTOM_Y, MENU_BUTTON_W, MENU_BOTTOM_H, 18, false);
+
             text("Player: " + currentPlayer.getUsername(), 932, 46, 17, TITLE_GREEN);
             String bestText = currentPlayer.getHighestDay() > 0
                 ? "Best: Day " + currentPlayer.getHighestDay()
                 + " (" + currentPlayer.getHighestDayCoins() + " coins)"
                 : "Best: No completed day";
-            text(bestText, 932, 74, 14, MUTED_TEXT);
-            textCentered(
-                "LOGOUT",
-                MENU_LOGOUT_X + MENU_LOGOUT_W / 2f,
-                MENU_LOGOUT_Y + 23,
-                14,
-                Color.WHITE
-            );
+            text(bestText, 932, 72, 14, MUTED_TEXT);
+
+            if (hasSave()) {
+                text("Saved: Day " + currentPlayer.getSavedDay(), 932, 96, 14, MUTED_TEXT);
+            }
         }
         batch.end();
     }
@@ -1069,12 +1022,6 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         int day = world.getSession().getHari();
         drawDarkBackground();
 
-        enableBlend();
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        rect(SECONDARY_BTN_X, SECONDARY_BTN_Y, SECONDARY_BTN_W, SECONDARY_BTN_H, BUTTON_SECONDARY);
-        rect(SUMMARY_MENU_X, SUMMARY_MENU_Y, SUMMARY_MENU_W, SUMMARY_MENU_H, BUTTON_SECONDARY);
-        shapes.end();
-
         batch.begin();
 
         textCentered("DAY " + day + " COMPLETE", WIDTH / 2f, 160, 56, TITLE_GREEN);
@@ -1115,34 +1062,15 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
             textCentered(saveStatusMessage, WIDTH / 2f, 452, 18, saveStatusColor);
         }
 
-        buttonLabel("GO TO DAY " + (day + 1));
-
-        textCentered(
-            "LEADERBOARD",
-            SECONDARY_BTN_X + SECONDARY_BTN_W / 2f,
-            SECONDARY_BTN_Y + 30,
-            18,
-            Color.WHITE
-        );
-
-        textCentered(
-            "BACK TO MENU",
-            SUMMARY_MENU_X + SUMMARY_MENU_W / 2f,
-            SUMMARY_MENU_Y + 28,
-            16,
-            Color.WHITE
-        );
+        woodButton("NEXT DAY", BUTTON_X, BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT, 30, false);
+        woodButton("LEADERBOARD", SUMMARY_LEADERBOARD_X, SUMMARY_ROW_Y, SUMMARY_ROW_W, SUMMARY_ROW_H, 20, false);
+        woodButton("MENU", SUMMARY_MENU_X, SUMMARY_ROW_Y, SUMMARY_ROW_W, SUMMARY_ROW_H, 20, false);
 
         batch.end();
     }
 
     private void drawGameOver() {
         drawDarkBackground();
-
-        enableBlend();
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        rect(SECONDARY_BTN_X, SECONDARY_BTN_Y, SECONDARY_BTN_W, SECONDARY_BTN_H, BUTTON_SECONDARY);
-        shapes.end();
 
         batch.begin();
 
@@ -1169,27 +1097,39 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
             textCentered(saveStatusMessage, WIDTH / 2f, 445, 17, saveStatusColor);
         }
 
-        buttonLabel("BACK TO MENU");
-
-        textCentered(
-            "LEADERBOARD",
-            SECONDARY_BTN_X + SECONDARY_BTN_W / 2f,
-            SECONDARY_BTN_Y + 30,
-            18,
-            Color.WHITE
-        );
+        woodButton("BACK TO MENU", BUTTON_X, BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT, 30, false);
+        woodButton("LEADERBOARD", SECONDARY_BTN_X, SECONDARY_BTN_Y, SECONDARY_BTN_W, SECONDARY_BTN_H, 20, false);
 
         batch.end();
     }
 
-    private void buttonLabel(String label) {
-        textCentered(
-            label,
-            BUTTON_X + BUTTON_WIDTH / 2f,
-            BUTTON_Y + 50,
-            24,
-            Color.WHITE
-        );
+    private void woodButton(
+        String label,
+        float x,
+        float y,
+        float width,
+        float height,
+        float size,
+        boolean pressed
+    ) {
+        assets.getWoodButton(pressed).draw(batch, x, toScreenY(y) - height, width, height);
+
+        applyFont(size, BUTTON_TEXT);
+        float baselineY = y + height / 2f + font.getCapHeight() / 2f;
+
+        outlinedText(label, x + width / 2f, baselineY, size);
+    }
+
+    private void outlinedText(String content, float centerX, float baselineY, float size) {
+        for (int dx = -2; dx <= 2; dx += 2) {
+            for (int dy = -2; dy <= 2; dy += 2) {
+                if (dx != 0 || dy != 0) {
+                    textCentered(content, centerX + dx, baselineY + dy, size, BUTTON_OUTLINE);
+                }
+            }
+        }
+
+        textCentered(content, centerX, baselineY, size, BUTTON_TEXT);
     }
 
     private void drawMainScreen() {
