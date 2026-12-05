@@ -19,24 +19,24 @@ public class DailyPatienceTest {
     @Test
     void hariKetigaLebihCepat() {
         DailyPatience strategi = new DailyPatience(new NormalPatience(), 3);
-        assertEquals(1.3, strategi.getKecepatan(), 0.001);
+        assertEquals(1.2, strategi.getKecepatan(), 0.001);
     }
 
     @Test
-    void kecepatanMaksimalDuaKaliLipat() {
+    void kecepatanMaksimalTerbatas() {
         DailyPatience strategi = new DailyPatience(new NormalPatience(), 20);
-        assertEquals(2.0, strategi.getKecepatan(), 0.001);
+        assertEquals(1.6, strategi.getKecepatan(), 0.001);
     }
 
     @Test
     void pencuriDiHariKetigaLebihCepatPergi() {
         Customer pencuri = new Customer("Thief", PotionType.KEKUATAN,
-                new DailyPatience(new ShortPatience(), 3));
+            new DailyPatience(new ShortPatience(), 3));
 
         pencuri.kurangiKesabaran(10);
-        assertEquals(2.0 / 15.0, pencuri.getPersenKesabaran(), 0.001);
+        assertEquals(3.0 / 15.0, pencuri.getPersenKesabaran(), 0.001);
 
-        pencuri.kurangiKesabaran(2);
+        pencuri.kurangiKesabaran(3);
         assertEquals(CustomerState.PERGI, pencuri.getStatus());
     }
 

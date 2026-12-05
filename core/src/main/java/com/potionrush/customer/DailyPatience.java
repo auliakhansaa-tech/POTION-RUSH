@@ -3,16 +3,19 @@ package com.potionrush.customer;
 
 public class DailyPatience implements PatienceStrategy {
 
+    public static final double DAILY_INCREASE = 0.10;
+    public static final double MAX_SPEED = 1.6;
+
     private PatienceStrategy strategiDasar;
     private double kecepatan;
 
     public DailyPatience(PatienceStrategy strategiDasar, int hari) {
         this.strategiDasar = strategiDasar;
 
-        kecepatan = 1 + 0.15 * (hari - 1);
+        kecepatan = 1 + DAILY_INCREASE * (hari - 1);
 
-        if (kecepatan > 2.0) {
-            kecepatan = 2.0;
+        if (kecepatan > MAX_SPEED) {
+            kecepatan = MAX_SPEED;
         }
     }
 
