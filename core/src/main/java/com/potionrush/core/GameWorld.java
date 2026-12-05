@@ -16,8 +16,10 @@ import java.util.Random;
 
 public class GameWorld {
 
-    public static final double DURASI_HARI = 150;
+    public static final double DURASI_HARI = 120;
     public static final double JEDA_PETUALANG = 12;
+    public static final double MIN_ARRIVAL_INTERVAL = 6;
+    public static final double EMPTY_QUEUE_DELAY = 2;
     public static final int MAKS_PETUALANG = 3;
 
     private GameSession session = new GameSession();
@@ -148,6 +150,11 @@ public class GameWorld {
             + getTargetHari() + " coins.";
     }
 
+    public double getArrivalInterval() {
+        double interval = JEDA_PETUALANG - (session.getHari() - 1);
+        return Math.max(MIN_ARRIVAL_INTERVAL, interval);
+    }
+
     public int getTargetHari() {
         return 80 + 20 * (session.getHari() - 1);
     }
@@ -181,18 +188,22 @@ public class GameWorld {
     }
 
     private void datangkanPetualang(double dt) {
+        if (daftarPetualang.isEmpty()
+            && waktuPetualangBerikutnya > EMPTY_QUEUE_DELAY) {
+            waktuPetualangBerikutnya = EMPTY_QUEUE_DELAY;
+        }
+
         waktuPetualangBerikutnya = waktuPetualangBerikutnya - dt;
 
-        if (waktuPetualangBerikutnya <= 0) {
-            if (daftarPetualang.size() < MAKS_PETUALANG) {
-                Customer petualangBaru =
-                    CustomerFactory.buatAcak(acak, session.getHari());
+        if (waktuPetualangBerikutnya <= 0
+            && daftarPetualang.size() < MAKS_PETUALANG) {
+            Customer petualangBaru =
+                CustomerFactory.buatAcak(acak, session.getHari());
 
-                daftarPetualang.add(petualangBaru);
-                notifyListeners(GameEvent.CUSTOMER_ARRIVED);
-            }
+            daftarPetualang.add(petualangBaru);
+            notifyListeners(GameEvent.CUSTOMER_ARRIVED);
 
-            waktuPetualangBerikutnya = JEDA_PETUALANG;
+            waktuPetualangBerikutnya = getArrivalInterval();
         }
     }
 
