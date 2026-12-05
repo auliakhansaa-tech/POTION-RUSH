@@ -1199,7 +1199,7 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         drawCrates();
         drawHud();
 
-        sprite(assets.getDiscardBucket(world.isMemegangItem()), DISCARD_X, DISCARD_Y, SCALE);
+        sprite(assets.getDiscardBucket(), DISCARD_X, DISCARD_Y, SCALE);
 
         sprite(assets.getUndoArrow(), UNDO_X, UNDO_Y, 1);
         outlinedText("UNDO", UNDO_X + 37 + (UNDO_WIDTH - 37) / 2f, UNDO_Y + 24, 20);
