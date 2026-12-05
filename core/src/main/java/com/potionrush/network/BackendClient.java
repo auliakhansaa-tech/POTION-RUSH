@@ -10,8 +10,8 @@ import java.util.List;
 
 public class BackendClient {
 
-    // Ganti URL ini ke URL server online (misal Render/Railway) setelah backend di-deploy.
-    public static final String DEFAULT_BASE_URL = "http://localhost:8081";
+    // URL server backend online (Railway)
+    public static final String DEFAULT_BASE_URL = "https://potion-rush-production.up.railway.app";
     private static final int TIMEOUT_MS = 60000;
 
     private final String baseUrl;
