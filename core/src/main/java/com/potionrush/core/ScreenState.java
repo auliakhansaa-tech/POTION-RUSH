@@ -5,6 +5,7 @@ public enum ScreenState {
     LOGIN,
     LEADERBOARD,
     MAIN,
+    PAUSE,
     RINGKASAN,
     GAME_OVER
 }

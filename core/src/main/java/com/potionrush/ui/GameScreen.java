@@ -150,6 +150,13 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
     private static final float SECONDARY_BTN_W = 220;
     private static final float SECONDARY_BTN_H = 48;
 
+    private static final float PAUSE_X = 1192;
+    private static final float PAUSE_Y = 12;
+    private static final float PAUSE_W = 72;
+    private static final float PAUSE_H = 40;
+    private static final float PAUSE_RESUME_Y = 330;
+    private static final float PAUSE_MENU_Y = 426;
+
     private static final float SUMMARY_LEADERBOARD_X = 430;
     private static final float SUMMARY_MENU_X = 650;
     private static final float SUMMARY_ROW_Y = 576;
@@ -325,6 +332,8 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
 
         if (state == ScreenState.MAIN) {
             musicManager.play();
+        } else if (state == ScreenState.PAUSE) {
+            musicManager.pause();
         } else {
             musicManager.stop();
         }
@@ -337,6 +346,8 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
             drawLeaderboardScreen();
         } else if (state == ScreenState.MAIN) {
             drawMainScreen();
+        } else if (state == ScreenState.PAUSE) {
+            drawPauseScreen();
         } else if (state == ScreenState.RINGKASAN) {
             drawSummary();
         } else if (state == ScreenState.GAME_OVER) {
@@ -476,6 +487,8 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
             handleLeaderboardClick(clickX, clickY);
         } else if (state == ScreenState.MAIN) {
             handleMainClick(clickX, clickY);
+        } else if (state == ScreenState.PAUSE) {
+            handlePauseClick(clickX, clickY);
         } else if (state == ScreenState.RINGKASAN) {
             handleSummaryClick(clickX, clickY);
         } else if (state == ScreenState.GAME_OVER) {
@@ -665,6 +678,11 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
     }
 
     private void handleMainClick(float clickX, float clickY) {
+        if (isInside(clickX, clickY, PAUSE_X, PAUSE_Y, PAUSE_W, PAUSE_H)) {
+            world.jeda();
+            return;
+        }
+
         for (int i = 0; i < GameWorld.MAKS_PETUALANG; i++) {
             if (isInside(
                 clickX,
@@ -770,6 +788,14 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
 
     private float crateY() {
         return CRATE_BOTTOM_Y - CRATE_HEIGHT;
+    }
+
+    private void handlePauseClick(float clickX, float clickY) {
+        if (isInside(clickX, clickY, BUTTON_X, PAUSE_RESUME_Y, BUTTON_WIDTH, BUTTON_HEIGHT)) {
+            world.lanjutkan();
+        } else if (isInside(clickX, clickY, SECONDARY_BTN_X, PAUSE_MENU_Y, SECONDARY_BTN_W, SECONDARY_BTN_H)) {
+            world.keMenu();
+        }
     }
 
     private void enableBlend() {
@@ -1141,6 +1167,21 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         textCentered(content, centerX, baselineY, size, BUTTON_TEXT);
     }
 
+    private void drawPauseScreen() {
+        drawMainScreen();
+
+        enableBlend();
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        rect(0, 0, WIDTH, HEIGHT, OVERLAY);
+        shapes.end();
+
+        batch.begin();
+        textCentered("PAUSED", WIDTH / 2f, 260, 64, GOLD);
+        woodButton("RESUME", BUTTON_X, PAUSE_RESUME_Y, BUTTON_WIDTH, BUTTON_HEIGHT, 30, false);
+        woodButton("BACK TO MENU", SECONDARY_BTN_X, PAUSE_MENU_Y, SECONDARY_BTN_W, SECONDARY_BTN_H, 20, false);
+        batch.end();
+    }
+
     private void drawMainScreen() {
         batch.begin();
         batch.draw(assets.getBackground(), 0, 0);
@@ -1193,6 +1234,8 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         if (currentPlayer != null) {
             text(currentPlayer.getUsername(), 1090, 43, 17, TITLE_GREEN);
         }
+
+        woodButton("PAUSE", PAUSE_X, PAUSE_Y, PAUSE_W, PAUSE_H, 16, false);
     }
 
     private void drawAdventurers() {

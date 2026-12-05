@@ -91,6 +91,24 @@ public class GameWorld {
         notifyListeners(GameEvent.BUTTON_CLICKED);
     }
 
+    public void jeda() {
+        if (layar != ScreenState.MAIN) {
+            return;
+        }
+
+        layar = ScreenState.PAUSE;
+        notifyListeners(GameEvent.BUTTON_CLICKED);
+    }
+
+    public void lanjutkan() {
+        if (layar != ScreenState.PAUSE) {
+            return;
+        }
+
+        layar = ScreenState.MAIN;
+        notifyListeners(GameEvent.BUTTON_CLICKED);
+    }
+
     public void keLogin() {
         layar = ScreenState.LOGIN;
         notifyListeners(GameEvent.BUTTON_CLICKED);

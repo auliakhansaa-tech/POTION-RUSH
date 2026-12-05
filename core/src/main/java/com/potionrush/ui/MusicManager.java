@@ -1,4 +1,3 @@
-
 package com.potionrush.ui;
 
 import com.badlogic.gdx.Gdx;
@@ -23,6 +22,12 @@ public class MusicManager {
         if (musicEnabled && backgroundMusic != null
             && !backgroundMusic.isPlaying()) {
             backgroundMusic.play();
+        }
+    }
+
+    public void pause() {
+        if (backgroundMusic != null) {
+            backgroundMusic.pause();
         }
     }
 
