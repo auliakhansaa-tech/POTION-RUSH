@@ -12,7 +12,7 @@ public class BackendClient {
 
     // Ganti URL ini ke URL server online (misal Render/Railway) setelah backend di-deploy.
     public static final String DEFAULT_BASE_URL = "http://localhost:8081";
-    private static final int TIMEOUT_MS = 10000;
+    private static final int TIMEOUT_MS = 60000;
 
     private final String baseUrl;
     private final JsonReader jsonReader = new JsonReader();
@@ -141,7 +141,7 @@ public class BackendClient {
 
             @Override
             public void failed(Throwable t) {
-                postError(callback, "Cannot connect to server (" + baseUrl + ").");
+                postError(callback, "Cannot reach the server. Please try again in a moment.");
             }
 
             @Override
