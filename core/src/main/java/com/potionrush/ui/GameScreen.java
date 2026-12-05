@@ -243,7 +243,7 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
         if (event == GameEvent.DAY_COMPLETE) {
             handleAutoSaveOnDayComplete();
         } else if (event == GameEvent.GAME_OVER) {
-            handleGameOverOnline();
+            saveStatusMessage = "";
         }
     }
 
@@ -282,31 +282,6 @@ public class GameScreen extends InputAdapter implements Screen, GameEventListene
                 public void onError(String message) {
                     saveStatusMessage = "Auto-save failed: " + message;
                     saveStatusColor = SOFT_RED;
-                }
-            }
-        );
-    }
-
-    private void handleGameOverOnline() {
-        if (currentPlayer == null) {
-            saveStatusMessage = "";
-            return;
-        }
-
-        saveStatusMessage = "Run ended. Only completed days count on the leaderboard.";
-        saveStatusColor = MUTED_TEXT;
-
-        backendClient.clearProgress(
-            currentPlayer.getUsername(),
-            new BackendClient.ApiCallback<PlayerData>() {
-                @Override
-                public void onSuccess(PlayerData updated) {
-                    currentPlayer = updated;
-                }
-
-                @Override
-                public void onError(String message) {
-                    // Keep gameplay responsive even if backend is unreachable
                 }
             }
         );
